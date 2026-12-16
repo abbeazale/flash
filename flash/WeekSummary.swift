@@ -145,3 +145,17 @@ struct WeekSummary: Codable, Equatable {
         return max(0, Int((Double(days) / 7).rounded()))
     }
 }
+
+extension WeekSummary {
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        weekStart = try values.decode(Date.self, forKey: .weekStart)
+        totalKilometers = try values.decode(Double.self, forKey: .totalKilometers)
+        totalDuration = try values.decode(TimeInterval.self, forKey: .totalDuration)
+        averagePace = try values.decode(Double.self, forKey: .averagePace)
+        dailyKilometers = try values.decode([Double].self, forKey: .dailyKilometers)
+        // Older caches contain weekly time and daily distances only.
+        dailyDurations = try values.decodeIfPresent([TimeInterval].self, forKey: .dailyDurations)
+            ?? Array(repeating: 0, count: 7)
+    }
+}
